@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Detect fake news using AI-powered analysis. Verify credibility of news articles before sharing.">
+    <title>Fake News Detector | AI-Powered News Verification</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+        <div class="particles" id="particles"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon-wrapper">
+                    <span class="logo-icon">🔍</span>
+                    <div class="logo-ring"></div>
+                    <div class="logo-ring ring-2"></div>
+                </div>
+                <div class="logo-text">
+                    <h1>Truth<span class="gradient-text">Lens</span></h1>
+                    <div class="ai-badge">
+                        <span class="pulse-dot"></span>
+                        AI-Powered
+                    </div>
+                </div>
+            </div>
+            <p class="tagline">
+                <span class="typing-text" id="tagline"></span>
+                <span class="cursor">|</span>
+            </p>
+        </header>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-number" data-count="{{ stats.articles_analyzed }}">0</span>
+                <span class="stat-label">Articles Analyzed</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-number" data-count="{{ stats.accuracy }}">0</span>
+                <span class="stat-label">% Accuracy</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-number" data-count="6">0</span>
+                <span class="stat-label">Detection Layers</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Input Section -->
+            <section class="input-section glass-card">
+                <div class="section-glow"></div>
+
+                <div class="input-tabs">
+                    <button class="tab-btn active" data-tab="text">
+                        <span class="tab-icon">📝</span>
+                        <span class="tab-text">Paste Text</span>
+                        <div class="tab-indicator"></div>
+                    </button>
+                    <button class="tab-btn" data-tab="url">
+                        <span class="tab-icon">🔗</span>
+                        <span class="tab-text">Enter URL</span>
+                        <div class="tab-indicator"></div>
+                    </button>
+                </div>
+
+                <div class="input-container">
+                    <!-- Text Input -->
+                    <div class="input-panel active" id="text-panel">
+                        <div class="textarea-wrapper">
+                            <textarea id="text-input" placeholder="Paste the news article text here..."
+                                rows="6"></textarea>
+                            <div class="input-decoration">
+                                <div class="corner corner-tl"></div>
+                                <div class="corner corner-tr"></div>
+                                <div class="corner corner-bl"></div>
+                                <div class="corner corner-br"></div>
+                            </div>
+                        </div>
+                        <div class="input-features">
+                            <div class="feature-tag">
+                                <span>🤖</span> ML Analysis
+                            </div>
+                            <div class="feature-tag">
+                                <span>🔍</span> Web Check
+                            </div>
+                            <div class="feature-tag">
+                                <span>✓</span> Fact Verify
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- URL Input -->
+                    <div class="input-panel" id="url-panel">
+                        <div class="url-input-wrapper">
+                            <span class="url-prefix">https://</span>
+                            <input type="text" id="url-input" placeholder="example.com/news-article">
+                            <div class="url-scanner"></div>
+                        </div>
+                        <p class="input-hint">We'll extract and analyze the article content</p>
+                    </div>
+                </div>
+
+                <!-- Web Verification Toggle -->
+                <div class="web-toggle-container">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="web-verify-toggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <div class="toggle-label">
+                        <span class="toggle-text">🌐 Verify with Web Sources</span>
+                        <span class="toggle-hint">Enable to check against news sources & fact-checkers</span>
+                    </div>
+                </div>
+
+                <button id="analyze-btn" class="analyze-btn">
+                    <span class="btn-bg"></span>
+                    <span class="btn-content">
+                        <span class="btn-text">
+                            <span class="btn-icon">⚡</span>
+                            Analyze Article
+                        </span>
+                        <span class="btn-loader hidden">
+                            <div class="loader-ring"></div>
+                            <span>Scanning...</span>
+                        </span>
+                    </span>
+                    <div class="btn-particles" id="btn-particles"></div>
+                </button>
+
+                <div id="error-message" class="error-message hidden">
+                    <span class="error-icon">⚠️</span>
+                    <span class="error-text"></span>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section id="results-section" class="results-section hidden">
+                <!-- Verdict Card -->
+                <div id="verdict-card" class="verdict-card glass-card">
+                    <div class="verdict-bg-effect"></div>
+                    <div class="verdict-header">
+                        <div class="verdict-icon-wrapper">
+                            <span id="verdict-icon" class="verdict-icon">❓</span>
+                            <div class="verdict-ring pulse-ring"></div>
+                        </div>
+                        <div class="verdict-text">
+                            <div class="verdict-label-wrapper">
+                                <h2 id="verdict-label">Analyzing...</h2>
+                                <div class="verdict-badge" id="verdict-badge">CHECKING</div>
+                            </div>
+                            <p id="verdict-confidence">Confidence: --</p>
+                        </div>
+                    </div>
+
+                    <div class="credibility-meter">
+                        <div class="meter-header">
+                            <span class="meter-label">Credibility Score</span>
+                            <span id="meter-value" class="meter-value">0%</span>
+                        </div>
+                        <div class="meter-bar">
+                            <div id="meter-fill" class="meter-fill">
+                                <div class="meter-glow"></div>
+                            </div>
+                            <div class="meter-markers">
+                                <span>0</span>
+                                <span>25</span>
+                                <span>50</span>
+                                <span>75</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feedback Section -->
+                    <div id="feedback-section" class="feedback-section">
+                        <div class="feedback-prompt">Was this prediction helpful?</div>
+                        <div class="feedback-buttons">
+                            <button class="feedback-btn correct" id="feedback-correct" data-feedback="correct">
+                                <span class="feedback-icon">👍</span>
+                                <span>Correct</span>
+                            </button>
+                            <button class="feedback-btn wrong-real" id="feedback-wrong-real"
+                                data-feedback="wrong_should_be_real">
+                                <span class="feedback-icon">❌</span>
+                                <span>Wrong - It's Real</span>
+                            </button>
+                            <button class="feedback-btn wrong-fake" id="feedback-wrong-fake"
+                                data-feedback="wrong_should_be_fake">
+                                <span class="feedback-icon">❌</span>
+                                <span>Wrong - It's Fake</span>
+                            </button>
+                        </div>
+                        <div id="feedback-thanks" class="feedback-thanks hidden">
+                            ✓ Thanks for your feedback! This helps improve our model.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-Scores Grid -->
+                <div class="scores-grid">
+                    <div class="score-card glass-card" id="ml-score"
+                        data-tooltip="Machine Learning text pattern analysis">
+                        <div class="score-glow"></div>
+                        <div class="score-icon-wrapper">
+                            <div class="score-icon">🤖</div>
+                        </div>
+                        <div class="score-label">ML Analysis</div>
+                        <div class="score-value">--</div>
+                        <div class="score-bar">
+                            <div class="score-bar-fill"></div>
+                        </div>
+                    </div>
+                    <div class="score-card glass-card" id="source-score" data-tooltip="Publisher reputation check">
+                        <div class="score-glow"></div>
+                        <div class="score-icon-wrapper">
+                            <div class="score-icon">📰</div>
+                        </div>
+                        <div class="score-label">Source Trust</div>
+                        <div class="score-value">--</div>
+                        <div class="score-bar">
+                            <div class="score-bar-fill"></div>
+                        </div>
+                    </div>
+                    <div class="score-card glass-card" id="web-score" data-tooltip="Cross-reference with other sources">
+                        <div class="score-glow"></div>
+                        <div class="score-icon-wrapper">
+                            <div class="score-icon">🔍</div>
+                        </div>
+                        <div class="score-label">Web Check</div>
+                        <div class="score-value">--</div>
+                        <div class="score-bar">
+                            <div class="score-bar-fill"></div>
+                        </div>
+                    </div>
+                    <div class="score-card glass-card" id="fact-score"
+                        data-tooltip="Fact-checker database verification">
+                        <div class="score-glow"></div>
+                        <div class="score-icon-wrapper">
+                            <div class="score-icon">✓</div>
+                        </div>
+                        <div class="score-label">Fact Check</div>
+                        <div class="score-value">--</div>
+                        <div class="score-bar">
+                            <div class="score-bar-fill"></div>
+                        </div>
+                    </div>
+                    <div class="score-card glass-card" id="fresh-score" data-tooltip="Article recency and relevance">
+                        <div class="score-glow"></div>
+                        <div class="score-icon-wrapper">
+                            <div class="score-icon">📅</div>
+                        </div>
+                        <div class="score-label">Freshness</div>
+                        <div class="score-value">--</div>
+                        <div class="score-bar">
+                            <div class="score-bar-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explanation Section -->
+                <div class="explanation-section glass-card">
+                    <div class="section-header">
+                        <div class="section-icon">📋</div>
+                        <h3>Analysis Breakdown</h3>
+                    </div>
+                    <p id="explanation-summary" class="explanation-summary"></p>
+
+                    <!-- Signals -->
+                    <div id="signals-container" class="signals-container"></div>
+
+                    <!-- Recommendations -->
+                    <div id="recommendations-container" class="recommendations-container hidden">
+                        <div class="recommendations-header">
+                            <span class="rec-icon">💡</span>
+                            <h4>Recommendations</h4>
+                        </div>
+                        <ul id="recommendations-list"></ul>
+                    </div>
+                </div>
+
+                <!-- Suspicious Phrases -->
+                <div id="phrases-section" class="phrases-section glass-card hidden">
+                    <div class="section-header warning">
+                        <div class="section-icon">⚠️</div>
+                        <h3>Suspicious Phrases Detected</h3>
+                    </div>
+                    <div id="phrases-list" class="phrases-list"></div>
+                </div>
+
+                <!-- Fact Checks -->
+                <div id="factchecks-section" class="factchecks-section glass-card hidden">
+                    <div class="section-header success">
+                        <div class="section-icon">✓</div>
+                        <h3>Fact Check Results</h3>
+                    </div>
+                    <div id="factchecks-list" class="factchecks-list"></div>
+                </div>
+
+                <!-- Source Info -->
+                <div id="source-section" class="source-section glass-card hidden">
+                    <div class="section-header">
+                        <div class="section-icon">📰</div>
+                        <h3>Source Information</h3>
+                    </div>
+                    <div id="source-info" class="source-info"></div>
+                </div>
+
+                <!-- Analyze Another Button -->
+                <button id="reset-btn" class="reset-btn">
+                    <span class="reset-icon">↻</span>
+                    Analyze Another Article
+                </button>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>Made with <span class="heart">❤️</span> by Parv Yadav</p>
+                <p class="disclaimer">Not a replacement for critical thinking</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+
+</html>
