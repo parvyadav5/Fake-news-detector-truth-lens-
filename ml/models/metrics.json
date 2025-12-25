@@ -1,8 +1,8 @@
 {
-  "accuracy": 0.841593301729976,
-  "precision": 0.8425378029260024,
-  "recall": 0.841593301729976,
-  "f1_score": 0.8419447527977362,
-  "test_samples": 16243,
-  "train_samples": 64969
+  "accuracy": 0.8083211610045705,
+  "precision": 0.8097798296396675,
+  "recall": 0.8083211610045705,
+  "f1_score": 0.807453830150926,
+  "test_samples": 21223,
+  "train_samples": 84892
 }
